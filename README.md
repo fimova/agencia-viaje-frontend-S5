@@ -163,17 +163,26 @@ El worker de MSW se genera en `public/mockServiceWorker.js` y no debe editarse m
 
 ## Pruebas
 
-El proyecto utiliza **Vitest** con **React Testing Library** y `user-event`. Se eligió Vitest como 
-alternativa a Jest porque el proyecto usa Vite, de acuerdo con la opción permitida en la asignatura.
+### Configuración
 
-Las pruebas cubren:
+Vitest está configurado en `vite.config.js` y usa `jsdom` para simular el entorno del navegador. El
+archivo `src/test/setup.js` prepara las pruebas y configura MSW para simular las respuestas del 
+backend.
 
-- **Integración (`src/App.test.jsx`):** carga de destinos mediante REST, consulta de vuelos y hoteles 
-mediante GraphQL, selección y deselección de opciones, errores simulados y rutas inexistentes.
-- **Componentes:** visualización, disponibilidad e interacciones de las tarjetas de vuelo y hotel, y cálculo del resumen del viaje.
+Se utilizan:
 
-**MSW** simula las respuestas REST y GraphQL en las pruebas de integración.
-Las pruebas unitarias de componentes los renderizan con datos de ejemplo.
+- **React Testing Library** y `user-event` para renderizar componentes y probar interacciones.
+- **MSW** para simular las peticiones REST y GraphQL.
+- **`@vitest/coverage-v8`** para calcular la cobertura.
+
+La configuración exige un mínimo global del 50% en statements, functions y lines. Vitest muestra el
+resumen en la terminal y genera un informe HTML en `coverage/index.html`, carpeta excluida de Git.
+
+Las dependencias de pruebas se instalaron con:
+
+```bash
+npm install -D vitest@4.1 @vitest/coverage-v8@4.1 jsdom@27 @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
+```
 
 Para ejecutar las pruebas:
 
@@ -186,9 +195,6 @@ Para generar el reporte de cobertura:
 ```bash
 npm run test:coverage
 ```
-
-El comando muestra el resumen en la terminal y genera también un informe HTML en `coverage/index.html`.
-La configuración fija un mínimo global del 50% para statements, functions y lines.
 
 Captura de pantalla con cobertura tras ejecutar los tests (29-11-2026):
 
