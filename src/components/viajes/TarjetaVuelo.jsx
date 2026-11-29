@@ -3,7 +3,11 @@ import {
     formatearPrecio,
 } from "../../utils/formato.js";
 
-export default function TarjetaVuelo({ vuelo }) {
+export default function TarjetaVuelo({
+    vuelo,
+    seleccionado,
+    onSeleccionar,
+}) {
     const disponible = vuelo.asientosDisponibles > 0;
 
     return (
@@ -20,8 +24,8 @@ export default function TarjetaVuelo({ vuelo }) {
 
                 <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${disponible
-                            ? "bg-green-100 text-green-800"
-                            : "bg-slate-100 text-slate-700"
+                        ? "bg-green-100 text-green-800"
+                        : "bg-slate-100 text-slate-700"
                         }`}
                 >
                     {disponible
@@ -49,6 +53,20 @@ export default function TarjetaVuelo({ vuelo }) {
             <p className="mt-5 border-t border-slate-200 pt-4 font-bold text-slate-900">
                 {formatearPrecio(vuelo.precio, vuelo.moneda)}
             </p>
+
+            <button
+                type="button"
+                aria-pressed={seleccionado}
+                disabled={!disponible && !seleccionado}
+                onClick={() => onSeleccionar(vuelo.id)}
+                className={`mt-4 w-full rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300 ${seleccionado
+                        ? "bg-emerald-700 hover:bg-emerald-800"
+                        : "bg-sky-800 hover:bg-sky-900"
+                    }`}
+            >
+                {seleccionado ? "Quitar vuelo" : "Seleccionar vuelo"}
+            </button>
+
         </article>
     );
 }

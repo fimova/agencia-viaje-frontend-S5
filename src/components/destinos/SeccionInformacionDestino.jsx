@@ -1,4 +1,5 @@
 import EstadoError from "../EstadoError.jsx";
+import EstadoCarga from "../EstadoCarga.jsx";
 
 export default function SeccionInformacionDestino({
     destino,
@@ -11,13 +12,7 @@ export default function SeccionInformacionDestino({
     return (
         <section className="mt-8">
             {cargando && (
-                <div
-                    className="rounded-xl border border-slate-200 bg-white p-5"
-                    role="status"
-                    aria-busy="true"
-                >
-                    Cargando información del destino...
-                </div>
+                <EstadoCarga mensaje="Cargando información del destino..." />
             )}
 
             {!cargando && error && (

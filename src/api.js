@@ -1,9 +1,14 @@
-// api.js es la capa de acceso a la API REST de destinos
+// capa de acceso a la API REST de destinos
 // graphQL se consulta con Apollo
 
 const RUTA_DESTINOS = `${import.meta.env.BASE_URL}api/destinos`;
 
-// reutiliza la lista tras una respuesta exitosa
+function convertirARutaAbsoluta(ruta) {
+    const origen = globalThis.location?.origin ?? "http://localhost";
+    return new URL(ruta, origen).href;
+}
+
+// se reutiliza tras una respuesta exitosa
 // caché vive en memoria y se pierde al recargar la página
 let destinosEnCache = null;
 
@@ -11,10 +16,14 @@ export function obtenerDestinosEnCache() {
     return destinosEnCache;
 }
 
-// concentra el comportamiento de las peticiones para no repetir el manejo del fetch
+export function limpiarCacheDestinos() {
+    destinosEnCache = null;
+}
+
+// centraliza fetch y el manejo de errores de la API REST
 async function solicitarJSON(ruta, signal) {
     try {
-        const respuesta = await fetch(ruta, {
+        const respuesta = await fetch(convertirARutaAbsoluta(ruta), {
             method: "GET",
             headers: {
                 Accept: "application/json",
@@ -22,8 +31,7 @@ async function solicitarJSON(ruta, signal) {
             signal,
         });
 
-        // lee el cuerpo de la respuesta como JSON
-        // si no contiene un JSON válido, deja datos como null
+        // si el cuerpo no es JSON válido, datos será null
         const datos = await respuesta.json().catch(() => null);
 
         if (!respuesta.ok) {
@@ -40,9 +48,8 @@ async function solicitarJSON(ruta, signal) {
         }
 
         return datos;
-        // si se canceló la petición, se deja pasar el error, 
-        // para que la interfaz no lo muestre como un fallo normal
     } catch (error) {
+        // se propaga la cancelación para que no se muestre como un fallo normal
         if (error?.name === "AbortError") {
             throw error;
         }
@@ -59,7 +66,7 @@ async function solicitarJSON(ruta, signal) {
 }
 
 export async function obtenerDestinos({ signal, error = "" } = {}) {
-    // si se prueba un error, se omite la caché para que la petición llegue a MSW
+    // las pruebas de error deben llegar a MSW, así que omiten la caché
     if (!error && destinosEnCache) {
         return destinosEnCache;
     }
@@ -76,6 +83,5 @@ export async function obtenerDestinos({ signal, error = "" } = {}) {
     const datos = await solicitarJSON(ruta, signal);
 
     destinosEnCache = datos;
-
     return datos;
 }

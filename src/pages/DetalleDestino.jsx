@@ -4,12 +4,24 @@ import SeccionInformacionDestino from "../components/destinos/SeccionInformacion
 import SeccionOpcionesViaje from "../components/viajes/SeccionOpcionesViaje.jsx";
 import useDestinos from "../hooks/useDestinos.js";
 import { OBTENER_OPCIONES_DESTINO } from "../graphql/operaciones.js";
+import { useState } from "react";
 
 const ERRORES_REST = ["404", "500", "500-una-vez"];
 
 export default function DetalleDestino() {
     const { id } = useParams();
     const [searchParams, setSearchParams] = useSearchParams();
+
+    const [seleccion, setSeleccion] = useState({
+        destinoId: id,
+        vueloId: null,
+        hotelId: null,
+    });
+
+    const seleccionActual =
+        seleccion.destinoId === id
+            ? seleccion
+            : { destinoId: id, vueloId: null, hotelId: null };
 
     const parametroError = searchParams.get("error") ?? "";
     const codigoErrorREST = ERRORES_REST.includes(parametroError)
@@ -49,6 +61,36 @@ export default function DetalleDestino() {
     const opcionesRecibidas = data?.opcionesDestino;
     const opciones =
         opcionesRecibidas?.destinoId === id ? opcionesRecibidas : null;
+
+    function seleccionarVuelo(vueloId) {
+        setSeleccion((anterior) => {
+            const mismoDestino = anterior.destinoId === id;
+
+            return {
+                destinoId: id,
+                vueloId:
+                    mismoDestino && anterior.vueloId === vueloId
+                        ? null
+                        : vueloId,
+                hotelId: mismoDestino ? anterior.hotelId : null,
+            };
+        });
+    }
+
+    function seleccionarHotel(hotelId) {
+        setSeleccion((anterior) => {
+            const mismoDestino = anterior.destinoId === id;
+
+            return {
+                destinoId: id,
+                vueloId: mismoDestino ? anterior.vueloId : null,
+                hotelId:
+                    mismoDestino && anterior.hotelId === hotelId
+                        ? null
+                        : hotelId,
+            };
+        });
+    }
 
     function actualizarError(tipoError) {
         const nuevosParametros = new URLSearchParams(searchParams);
@@ -123,6 +165,11 @@ export default function DetalleDestino() {
                 onSimularErrorTransitorio={() =>
                     actualizarError("graphql-una-vez")
                 }
+                destinoNombre={destino?.nombre ?? id}
+                vueloSeleccionadoId={seleccionActual.vueloId}
+                hotelSeleccionadoId={seleccionActual.hotelId}
+                onSeleccionarVuelo={seleccionarVuelo}
+                onSeleccionarHotel={seleccionarHotel}
             />
         </main>
     );

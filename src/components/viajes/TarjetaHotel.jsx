@@ -3,7 +3,7 @@ import {
     formatearPrecio,
 } from "../../utils/formato.js";
 
-export default function TarjetaHotel({ hotel }) {
+export default function TarjetaHotel({ hotel, seleccionado, onSeleccionar }) {
     const disponible = hotel.habitacionesDisponibles > 0;
 
     return (
@@ -20,8 +20,8 @@ export default function TarjetaHotel({ hotel }) {
 
                 <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${disponible
-                            ? "bg-green-100 text-green-800"
-                            : "bg-slate-100 text-slate-700"
+                        ? "bg-green-100 text-green-800"
+                        : "bg-slate-100 text-slate-700"
                         }`}
                 >
                     {disponible
@@ -30,25 +30,35 @@ export default function TarjetaHotel({ hotel }) {
                 </span>
             </div>
 
-            <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div>
-                    <dt className="text-slate-500">Entrada</dt>
-                    <dd className="mt-1 font-semibold">
-                        {formatearFecha(hotel.fechaEntrada)}
-                    </dd>
-                </div>
+            <div className="mt-5 rounded-lg bg-sky-50 p-4 text-sm text-sky-900">
+                <p className="font-semibold">
+                    Paquete de alojamiento con fechas fijas
+                </p>
 
-                <div>
-                    <dt className="text-slate-500">Salida</dt>
-                    <dd className="mt-1 font-semibold">
-                        {formatearFecha(hotel.fechaSalida)}
-                    </dd>
-                </div>
-            </dl>
+                <p className="mt-2">
+                    Entrada: {formatearFecha(hotel.fechaEntrada)}
+                    {" · "}
+                    Salida: {formatearFecha(hotel.fechaSalida)}
+                </p>
+            </div>
 
             <p className="mt-5 border-t border-slate-200 pt-4 font-bold text-slate-900">
                 {formatearPrecio(hotel.precioPorNoche, hotel.moneda)} por noche
             </p>
+            
+            <button
+                type="button"
+                aria-pressed={seleccionado}
+                disabled={!disponible && !seleccionado}
+                onClick={() => onSeleccionar(hotel.id)}
+                className={`mt-4 w-full rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300 ${seleccionado
+                        ? "bg-emerald-700 hover:bg-emerald-800"
+                        : "bg-sky-800 hover:bg-sky-900"
+                    }`}
+            >
+                {seleccionado ? "Quitar hotel" : "Seleccionar hotel"}
+            </button>
+
         </article>
     );
 }

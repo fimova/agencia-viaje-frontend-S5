@@ -8,4 +8,25 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/agencia-viaje-frontend-S5/" : "/",
 
   plugins: [react(), tailwindcss()],
+  test: {
+    environment: 'jsdom',
+    environmentOptions: {
+      jsdom: { url: 'http://localhost:5173/' }
+    },
+    setupFiles: ['./src/test/setup.js'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/test/**', 'src/**/*.test.{js,jsx}'],
+      reporter: ['text', 'html'],
+
+      // vitest falla si alguna de estas coberturas queda bajo el 50%:
+      thresholds: {
+        statements: 50,
+        functions: 50,
+        lines: 50,
+      }
+    }
+  }
+
 }));

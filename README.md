@@ -160,3 +160,36 @@ npm run preview
 ```
 
 El worker de MSW se genera en `public/mockServiceWorker.js` y no debe editarse manualmente
+
+## Pruebas
+
+El proyecto utiliza **Vitest** con **React Testing Library** y `user-event`. Se eligió Vitest como 
+alternativa a Jest porque el proyecto usa Vite, de acuerdo con la opción permitida en la asignatura.
+
+Las pruebas cubren:
+
+- **Integración (`src/App.test.jsx`):** carga de destinos mediante REST, consulta de vuelos y hoteles 
+mediante GraphQL, selección y deselección de opciones, errores simulados y rutas inexistentes.
+- **Componentes:** visualización, disponibilidad e interacciones de las tarjetas de vuelo y hotel, y cálculo del resumen del viaje.
+
+**MSW** simula las respuestas REST y GraphQL en las pruebas de integración.
+Las pruebas unitarias de componentes los renderizan con datos de ejemplo.
+
+Para ejecutar las pruebas:
+
+```bash
+npm run test
+```
+
+Para generar el reporte de cobertura:
+
+```bash
+npm run test:coverage
+```
+
+El comando muestra el resumen en la terminal y genera también un informe HTML en `coverage/index.html`.
+La configuración fija un mínimo global del 50% para statements, functions y lines.
+
+Captura de pantalla con cobertura tras ejecutar los tests (29-11-2026):
+
+![Resumen de cobertura de las pruebas](docs/imagenes/coverage_29112026.png)

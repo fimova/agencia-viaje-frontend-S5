@@ -3,8 +3,13 @@ import EsqueletoTarjetas from "../EsqueletoTarjetas.jsx";
 import TarjetaVuelo from "./TarjetaVuelo.jsx";
 import TarjetaHotel from "./TarjetaHotel.jsx";
 import ControlesErrorGraphQL from "./ControlesErrorGraphQL.jsx";
+import ResumenViaje from "./ResumenViaje.jsx";
 
-function ListaVuelos({ vuelos }) {
+function ListaVuelos({
+    vuelos,
+    vueloSeleccionadoId,
+    onSeleccionarVuelo,
+}) {
     if (vuelos.length === 0) {
         return (
             <p className="rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
@@ -16,13 +21,22 @@ function ListaVuelos({ vuelos }) {
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {vuelos.map((vuelo) => (
-                <TarjetaVuelo key={vuelo.id} vuelo={vuelo} />
+                <TarjetaVuelo
+                    key={vuelo.id}
+                    vuelo={vuelo}
+                    seleccionado={vuelo.id === vueloSeleccionadoId}
+                    onSeleccionar={onSeleccionarVuelo}
+                />
             ))}
         </div>
     );
 }
 
-function ListaHoteles({ hoteles }) {
+function ListaHoteles({
+    hoteles,
+    hotelSeleccionadoId,
+    onSeleccionarHotel,
+}) {
     if (hoteles.length === 0) {
         return (
             <p className="rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
@@ -34,7 +48,12 @@ function ListaHoteles({ hoteles }) {
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {hoteles.map((hotel) => (
-                <TarjetaHotel key={hotel.id} hotel={hotel} />
+                <TarjetaHotel
+                    key={hotel.id}
+                    hotel={hotel}
+                    seleccionado={hotel.id === hotelSeleccionadoId}
+                    onSeleccionar={onSeleccionarHotel}
+                />
             ))}
         </div>
     );
@@ -49,7 +68,18 @@ export default function SeccionOpcionesViaje({
     onDesactivarError,
     onSimularError,
     onSimularErrorTransitorio,
+    destinoNombre,
+    vueloSeleccionadoId,
+    hotelSeleccionadoId,
+    onSeleccionarVuelo,
+    onSeleccionarHotel,
 }) {
+    const vueloSeleccionado =
+        opciones?.vuelos?.find((vuelo) => vuelo.id === vueloSeleccionadoId) ?? null;
+
+    const hotelSeleccionado =
+        opciones?.hoteles?.find((hotel) => hotel.id === hotelSeleccionadoId) ?? null;
+
     return (
         <section className="mt-10">
             <div className="mb-5">
@@ -95,14 +125,33 @@ export default function SeccionOpcionesViaje({
                         <h3 className="mb-3 text-lg font-bold text-slate-900">
                             Vuelos
                         </h3>
-                        <ListaVuelos vuelos={opciones.vuelos} />
+                        <ListaVuelos
+                            vuelos={opciones.vuelos}
+                            vueloSeleccionadoId={vueloSeleccionadoId}
+                            onSeleccionarVuelo={onSeleccionarVuelo}
+                        />
                     </section>
 
                     <section>
                         <h3 className="mb-3 text-lg font-bold text-slate-900">
                             Hoteles
                         </h3>
-                        <ListaHoteles hoteles={opciones.hoteles} />
+                        <ListaHoteles
+                            hoteles={opciones.hoteles}
+                            hotelSeleccionadoId={hotelSeleccionadoId}
+                            onSeleccionarHotel={onSeleccionarHotel}
+                        />
+                    </section>
+
+                    <section>
+                        <h3 className="mb-3 text-lg font-bold text-slate-900">
+                            Resumen de tu viaje
+                        </h3>
+                        <ResumenViaje
+                            destinoNombre={destinoNombre}
+                            vuelo={vueloSeleccionado}
+                            hotel={hotelSeleccionado}
+                        />
                     </section>
                 </div>
             )}
