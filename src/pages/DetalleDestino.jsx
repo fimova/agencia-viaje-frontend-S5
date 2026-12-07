@@ -127,7 +127,7 @@ export default function DetalleDestino() {
                     Destino seleccionado
                 </p>
 
-                <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+                <h1 data-cy="nombre-destino" className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
                     {destino?.nombre ?? "Planifica tu viaje"}
                 </h1>
 

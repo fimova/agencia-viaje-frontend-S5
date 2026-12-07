@@ -11,10 +11,10 @@ export default function TarjetaVuelo({
     const disponible = vuelo.asientosDisponibles > 0;
 
     return (
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article data-cy="tarjeta-vuelo" className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h4 className="text-lg font-bold text-slate-900">
+                    <h4 data-cy="nombre-aerolinea" className="text-lg font-bold text-slate-900">
                         {vuelo.aerolinea}
                     </h4>
                     <p className="mt-1 text-sm text-slate-600">
@@ -55,6 +55,7 @@ export default function TarjetaVuelo({
             </p>
 
             <button
+                data-cy="seleccionar-vuelo"
                 type="button"
                 aria-pressed={seleccionado}
                 disabled={!disponible && !seleccionado}

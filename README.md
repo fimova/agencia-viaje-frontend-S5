@@ -163,7 +163,7 @@ El worker de MSW se genera en `public/mockServiceWorker.js` y no debe editarse m
 
 ## Pruebas
 
-### Configuración
+### Pruebas unitarias y de integración
 
 Vitest está configurado en `vite.config.js` y usa `jsdom` para simular el entorno del navegador. El
 archivo `src/test/setup.js` prepara las pruebas y configura MSW para simular las respuestas del 
@@ -175,13 +175,13 @@ Se utilizan:
 - **MSW** para simular las peticiones REST y GraphQL.
 - **`@vitest/coverage-v8`** para calcular la cobertura.
 
-La configuración exige un mínimo global del 50% en statements, functions y lines. Vitest muestra el
+La configuración exige un mínimo global del 90% en statements, functions y lines. Vitest muestra el
 resumen en la terminal y genera un informe HTML en `coverage/index.html`, carpeta excluida de Git.
 
 Las dependencias de pruebas se instalaron con:
 
 ```bash
-npm install -D vitest@4.1 @vitest/coverage-v8@4.1 jsdom@27 @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
+npm install -D vitest@4.1 @vitest/coverage-v8@4.1 jsdom@27 @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom@7.0.1
 ```
 
 Para ejecutar las pruebas:
@@ -196,6 +196,37 @@ Para generar el reporte de cobertura:
 npm run test:coverage
 ```
 
-Captura de pantalla con cobertura tras ejecutar los tests (29-11-2026):
+Captura de pantalla actualizada con cobertura tras ejecutar los tests (05-12-2026):
 
-![Resumen de cobertura de las pruebas](docs/imagenes/coverage_29112026.png)
+![Resumen de cobertura de las pruebas](docs/imagenes/coverage_05122026.png)
+
+### Pruebas E2E
+
+El proyecto usa **Cypress** para probar la aplicación en el navegador, simulando 
+acciones de usuario. Los escenarios están en `cypress/e2e/destinos.cy.js` y cubren:
+
+- Visualización de destinos
+- Navegación al detalle de Cusco y carga de vuelos y hoteles
+- Selección y deselección de opciones y actualización del resumen
+- Recuperación de errores transitorios de GraphQL y REST
+
+Para ejecutar las pruebas E2E, se debe iniciar Vite en una terminal:
+
+```bash
+npm run dev
+```
+
+Luego, en otra terminal se debe abrir:
+
+```bash
+npm run test:e2e:open
+```
+
+o bien:
+
+```bash
+npm run test:e2e
+```
+
+Las dependencias están registradas en `package.json` y `package-lock.json`, por lo que 
+si se clona el proyecto, simplemente puede instalarlas con `npm ci`.

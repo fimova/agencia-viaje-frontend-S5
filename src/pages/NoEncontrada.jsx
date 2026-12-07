@@ -4,7 +4,7 @@ export default function NoEncontrada() {
     return (
         <main className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
             <p className="text-sm font-bold uppercase tracking-wide text-sky-800">
-                Rumbo
+                ViajAndes
             </p>
 
             <h1 className="mt-3 text-3xl font-bold text-slate-900">

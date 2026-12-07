@@ -42,6 +42,7 @@ export default function ResumenViaje({ destinoNombre, vuelo, hotel }) {
 
     return (
         <section
+            data-cy="resumen-viaje"
             className="rounded-xl border border-slate-200 bg-white p-5"
             role="region"
             aria-labelledby="resumen-viaje-titulo"

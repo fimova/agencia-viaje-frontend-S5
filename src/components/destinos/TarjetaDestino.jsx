@@ -2,11 +2,11 @@ import { Link } from "react-router";
 
 export default function TarjetaDestino({ destino }) {
     return (
-        <Link
-            to={`/destinos/${destino.id}`}
+        <article
+            data-cy="tarjeta-destino"
             className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 hover:border-sky-700"
         >
-            <div>
+            <div className="flex-1">
                 <p className="text-sm font-semibold text-sky-800">
                     {destino.pais}
                 </p>
@@ -30,9 +30,13 @@ export default function TarjetaDestino({ destino }) {
                 </ul>
             </div>
 
-            <span className="mt-5 font-semibold text-sky-800">
+            <Link
+                data-cy="abrir-destino"
+                to={`/destinos/${destino.id}`}
+                className="mt-5 font-semibold text-sky-800 hover:underline"
+            >
                 Ver vuelos y hoteles
-            </span>
-        </Link>
+            </Link>
+        </article>
     );
 }

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -16,15 +16,19 @@ export default defineConfig(({ command }) => ({
     setupFiles: ['./src/test/setup.js'],
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{js,jsx}'],
-      exclude: ['src/test/**', 'src/**/*.test.{js,jsx}'],
-      reporter: ['text', 'html'],
+      include: ["src/**/*.{js,jsx}"],
+      exclude: [
+        "src/test/**",
+        "src/**/*.test.{js,jsx}",
+        "src/**/*.spec.{js,jsx}",
+      ],
+      reporter: ["text", "html"],
 
       // vitest falla si alguna de estas coberturas queda bajo el 50%:
       thresholds: {
-        statements: 50,
-        functions: 50,
-        lines: 50,
+        statements: 90,
+        functions: 90,
+        lines: 90,
       }
     }
   }

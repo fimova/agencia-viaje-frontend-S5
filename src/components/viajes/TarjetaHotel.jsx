@@ -7,10 +7,10 @@ export default function TarjetaHotel({ hotel, seleccionado, onSeleccionar }) {
     const disponible = hotel.habitacionesDisponibles > 0;
 
     return (
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article data-cy="tarjeta-hotel" className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h4 className="text-lg font-bold text-slate-900">
+                    <h4 data-cy="nombre-hotel" className="text-lg font-bold text-slate-900">
                         {hotel.nombre}
                     </h4>
                     <p className="mt-1 text-sm text-slate-600">
@@ -47,6 +47,7 @@ export default function TarjetaHotel({ hotel, seleccionado, onSeleccionar }) {
             </p>
             
             <button
+                data-cy="seleccionar-hotel"
                 type="button"
                 aria-pressed={seleccionado}
                 disabled={!disponible && !seleccionado}

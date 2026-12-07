@@ -7,8 +7,7 @@ import { ApolloProvider } from "@apollo/client/react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { beforeEach, expect, test } from "vitest";
-
+import { beforeEach, expect, test, vi } from "vitest";
 import App from "./App.jsx";
 import { limpiarCacheDestinos } from "./api.js";
 import { GRAPHQL_ENDPOINT } from "./graphql/endpoint.js";
@@ -49,13 +48,20 @@ test("permite seleccionar y deseleccionar vuelo y hotel", async () => {
 
     renderizarAplicacion();
 
-    const enlaceCusco = await screen.findByRole(
-        "link",
-        { name: /Cusco/ },
+    const tituloCusco = await screen.findByRole(
+        "heading",
+        { name: "Cusco" },
         { timeout: 4000 },
     );
 
-    await user.click(enlaceCusco);
+    const tarjetaCusco = tituloCusco.closest("article");
+    expect(tarjetaCusco).not.toBeNull();
+
+    await user.click(
+        within(tarjetaCusco).getByRole("link", {
+            name: "Ver vuelos y hoteles",
+        }),
+    );
 
     const resumen = await screen.findByRole(
         "region",
@@ -135,5 +141,132 @@ test("muestra la página para una ruta inexistente", () => {
 
     expect(
         screen.getByRole("heading", { name: "Página no encontrada" }),
+    ).toBeInTheDocument();
+});
+
+test("desplaza hacia #destinos al volver desde un destino y cancela el frame al desmontar", async () => {
+    const user = userEvent.setup();
+
+    window.scrollTo.mockClear();
+
+    // jsdom no implementa scrollIntoView, así que se simula durante esta prueba
+    const scrollIntoView = vi.fn();
+    const scrollIntoViewOriginal = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+    let requestFrameSpy;
+    let cancelFrameSpy;
+
+    try {
+        const { unmount } = renderizarAplicacion("/destinos/cusco");
+
+        // al entrar a una ruta sin hash, debe subir al inicio
+        expect(window.scrollTo).toHaveBeenCalledWith({
+            top: 0,
+            behavior: "smooth",
+        });
+
+        // se esperan ambas consultas para dejar la caché lista y sin peticiones pendientes
+        await screen.findByRole(
+            "heading",
+            { name: "Cusco" },
+            { timeout: 4000 },
+        );
+        await screen.findByRole(
+            "region",
+            { name: "Resumen de tu viaje" },
+            { timeout: 4000 },
+        );
+
+        requestFrameSpy = vi
+            .spyOn(window, "requestAnimationFrame")
+            .mockImplementation((callback) => {
+                callback(0);
+                return 42;
+            });
+        cancelFrameSpy = vi
+            .spyOn(window, "cancelAnimationFrame")
+            .mockImplementation(() => { });
+
+        await user.click(
+            screen.getByRole("link", { name: "Volver a los destinos" }),
+        );
+
+        expect(requestFrameSpy).toHaveBeenCalled();
+        expect(scrollIntoView).toHaveBeenCalledWith({
+            behavior: "smooth",
+            block: "start",
+        });
+
+        unmount();
+
+        expect(cancelFrameSpy).toHaveBeenCalledWith(42);
+    } finally {
+        requestFrameSpy?.mockRestore();
+        cancelFrameSpy?.mockRestore();
+
+        if (scrollIntoViewOriginal === undefined) {
+            delete HTMLElement.prototype.scrollIntoView;
+        } else {
+            HTMLElement.prototype.scrollIntoView = scrollIntoViewOriginal;
+        }
+    }
+});
+
+test("recupera la consulta GraphQL al reintentar", async () => {
+    const user = userEvent.setup();
+
+    renderizarAplicacion("/destinos/cusco?error=graphql-una-vez");
+
+    expect(
+        await screen.findByRole(
+            "heading",
+            { name: "No se pudieron cargar los vuelos y hoteles" },
+            { timeout: 4000 },
+        ),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /reintentar/i }));
+
+    expect(
+        await screen.findByRole(
+            "heading",
+            { name: "LATAM Airlines" },
+            { timeout: 4000 },
+        ),
+    ).toBeInTheDocument();
+
+    expect(
+        screen.getByRole("heading", { name: "Casa Andina Cusco" }),
+    ).toBeInTheDocument();
+});
+
+test("recupera la carga de destinos REST al reintentar", async () => {
+    const user = userEvent.setup();
+
+    renderizarAplicacion("/destinos/cusco?error=500-una-vez");
+
+    const botonReintentar = await screen.findByRole(
+        "button",
+        { name: /reintentar/i },
+        { timeout: 4000 },
+    );
+
+    await user.click(botonReintentar);
+
+    expect(
+        await screen.findByRole(
+            "heading",
+            { name: "Cusco" },
+            { timeout: 4000 },
+        ),
+    ).toBeInTheDocument();
+
+    expect(
+        await screen.findByRole(
+            "heading",
+            { name: "LATAM Airlines" },
+            { timeout: 4000 },
+        ),
     ).toBeInTheDocument();
 });
